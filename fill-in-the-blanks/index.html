@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fill in the Blanks · Lok Katha</title>
+<link rel="stylesheet" href="../shared/style.css">
+<script defer src="../shared/cards.js"></script>
+<script defer src="../shared/fill.js"></script>
+</head>
+<body>
+<section class="page session-screen" id="welcome">
+<div class="welcome">
+<img class="logo" src="../1x/logo.png" alt="Lok Katha">
+<h1>Fill in the Blanks</h1>
+<p>Match the pictures to their names.</p>
+<button class="control" id="startSession">Start Game</button>
+<a class="control" href="../index.html">Home</a>
+</div>
+</section>
+<section class="page session-screen" id="chooseLanguage" hidden>
+<div class="welcome">
+<h1>Choose a language</h1>
+<p lang="ne">भाषा छान्नुहोस्</p>
+<div class="controls language-choices">
+<button class="control" data-language="en">English</button>
+<button class="control" data-language="ne" lang="ne">नेपाली</button>
+</div>
+<button class="control" id="backStart">Back</button>
+</div>
+</section>
+<main class="page play" id="play" hidden>
+<header class="bar">
+<h1 id="fillTitle">Fill in the Blanks</h1>
+<span id="roundStatus" class="round-status" aria-live="polite"></span>
+<div class="controls">
+<select class="control language" id="language" aria-label="Label language">
+<option value="en">English</option>
+<option value="ne">नेपाली</option>
+</select>
+<button class="control" id="mute" aria-pressed="false">Mute</button>
+<a class="control" id="homeLink" href="../index.html">Home</a>
+</div>
+</header>
+<div class="arena">
+<section class="spots" id="spots" aria-label="Picture labels"></section>
+<section class="card-space" id="cardSpace" aria-label="Picture cards"><div class="cards" id="cards"></div></section>
+</div>
+<p class="feedback" id="feedback" role="status">Choose a picture, then its label.</p>
+</main>
+<dialog class="dialog" id="win">
+<h1 id="winTitle">Wonderful!</h1>
+<p id="winText">All four pictures are correct.</p>
+<div class="controls">
+<button id="again">Play Again</button><a class="control" id="winHome" href="../index.html">Home</a>
+</div>
+</dialog>
+<div id="confetti" class="celebration" aria-hidden="true"></div>
+</body>
+</html>

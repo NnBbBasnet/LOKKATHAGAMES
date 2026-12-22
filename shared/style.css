@@ -1,0 +1,81 @@
+*{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#171717;background:#fef9ea}
+body{margin:0}
+button,a{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #111;outline-offset:3px}
+[hidden]{display:none!important}
+.page{min-height:100vh;min-height:100dvh;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.home{display:grid;place-items:center}
+.session-screen{display:grid;place-items:center}
+.session-screen .welcome{width:min(100%,500px);display:grid;justify-items:center;gap:12px}
+.session-screen .welcome p{margin:0}
+.session-screen .control{min-width:110px}
+.language-choices{justify-content:center;flex-wrap:wrap}
+.round-status{font-weight:750;font-size:clamp(15px,2.2vw,22px);white-space:nowrap}
+.welcome{width:min(100%,760px);text-align:center;background:white;border:2px solid #171717;border-radius:28px;padding:clamp(18px,4vw,40px);box-shadow:0 5px 0 #171717}
+.logo{width:clamp(68px,13vh,120px);height:clamp(68px,13vh,120px);object-fit:contain}
+h1,p{margin:0}
+h1{font-family:Georgia,serif;font-size:clamp(30px,6vw,52px);line-height:1.1}
+.welcome p{font-size:clamp(17px,2.6vw,23px);margin:12px 0 22px}
+.game-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game-link{display:grid;justify-items:center;gap:10px;text-decoration:none;border:2px solid #171717;border-radius:20px;padding:14px 8px;background:#fef9ea;font-weight:750;font-size:clamp(17px,3vw,25px)}
+.picture{width:100%;height:clamp(80px,16vh,150px);display:flex;align-items:center;justify-content:center;gap:5px}
+.picture img{width:min(42%,100px);height:auto;aspect-ratio:2/3;object-fit:contain;border:2px solid #171717;border-radius:8px}
+.picture .dotted{width:min(42%,100px);aspect-ratio:2/3;border:3px dotted #171717;border-radius:8px}
+.play{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bar h1{font-size:clamp(21px,3.5vw,36px)}
+.controls{display:flex;gap:8px}
+.control,.dialog button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:2px solid #171717;background:white;border-radius:14px;padding:6px 12px;font-weight:700}
+.arena{min-height:0;min-width:0;display:grid;grid-template-columns:max-content max-content;grid-template-rows:max-content;gap:var(--gap,6px);justify-content:center;align-content:center}
+.spots{display:grid;justify-self:center;grid-template-columns:repeat(2,var(--cw));grid-template-rows:repeat(2,var(--ch));gap:var(--gap,6px)}
+.spot{position:relative;width:var(--cw);height:var(--ch);border:2px dotted #171717;border-radius:clamp(6px,1vw,14px);background:white;display:grid;place-items:center;padding:4px;overflow:hidden;text-align:center}
+.label{font-weight:700;font-size:clamp(11px,calc(var(--cw)*.17),24px);line-height:1.15;overflow-wrap:anywhere}
+.label.long-label{font-size:clamp(10px,calc(var(--cw)*.14),22px)}
+.spot.correct .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.spot.over,.spot.ready{outline:3px solid #171717;outline-offset:-4px}
+.spot.correct{border:3px solid #c39425}
+.spot.wrong{border:3px solid #b42318}
+.spot:disabled{color:#171717;opacity:1}
+.matched-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white}
+.tick{position:absolute;top:3px;right:3px;display:grid;place-items:center;width:clamp(20px,calc(var(--cw)*.23),36px);aspect-ratio:1;border:2px solid #c39425;border-radius:50%;background:white;color:#16723b;font-size:clamp(15px,calc(var(--cw)*.17),25px);font-weight:bold}
+.cross{color:#b42318;font-size:24px;font-weight:bold}
+.card-space{width:max-content;height:max-content}
+.cards{display:grid;grid-template-columns:repeat(4,var(--cw));gap:var(--gap,6px);width:max-content}
+.picture-card{width:var(--cw);height:calc(var(--cw)*1.5);padding:0;border:2px solid #171717;border-radius:clamp(6px,1vw,14px);background:white;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.picture-card img,.ghost img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.picture-card.selected{outline:3px solid #171717;outline-offset:1px}
+.picture-card.used{visibility:hidden}
+.picture-card.drag-source{opacity:.35}
+.ghost{position:fixed;left:0;top:0;z-index:5;pointer-events:none;border:2px solid #171717;border-radius:10px;background:white;overflow:hidden;will-change:transform;transform:translate3d(0,0,0);contain:layout paint}
+.feedback{min-height:26px;text-align:center;font-weight:700;font-size:clamp(16px,2.5vw,22px)}
+.feedback.wrong-feedback{color:#b42318}
+.feedback.correct-feedback{color:#16723b}
+.dialog{border:2px solid #171717;border-radius:24px;background:white;text-align:center;padding:24px;width:min(90%,420px)}
+.dialog::backdrop{background:#0007}
+.dialog .controls{justify-content:center;margin-top:16px}
+.celebration{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.confetti{position:absolute;width:10px;height:16px;border-radius:3px;background:var(--color);left:var(--x);top:-20px;animation:fall 900ms ease-in forwards}
+@keyframes fall{to{transform:translateY(85vh) rotate(360deg);opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(orientation:portrait){
+ .arena{grid-template-columns:max-content;grid-template-rows:max-content max-content}
+}
+@media(max-width:480px){
+ .bar h1{font-size:20px}
+ .controls{gap:5px}
+ .control{padding:5px 8px;font-size:15px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .welcome{width:min(900px,100%);display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:16px;padding:14px 20px}
+ .welcome .logo{width:48px;height:48px}
+ .welcome h1{font-size:clamp(25px,4vw,36px)}
+ .welcome p{margin:8px 0;font-size:17px}
+ .welcome .picture{height:90px}
+ .play{gap:5px;padding:6px 10px}
+ .bar h1{font-size:22px}
+ .label{font-size:clamp(15px,2.2vw,20px)}
+ .feedback{min-height:20px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

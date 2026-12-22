@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lok Katha · Memory Cards</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#171717;background:#fef9ea}
+body{margin:0;min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:2px solid #171717;border-radius:14px;background:white;padding:8px 16px;font-weight:650;touch-action:manipulation}
+button:focus-visible{outline:3px solid #171717;outline-offset:3px}
+button:disabled{opacity:.55;cursor:wait}
+.primary{background:#171717;color:white}
+[hidden]{display:none!important}
+#app{min-height:100vh;min-height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:44px;height:44px;object-fit:contain}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,5vw,42px);line-height:1.1}
+.muted{color:#47433b}
+.panel{background:white;border:2px solid #171717;border-radius:24px;padding:clamp(16px,4vw,32px);width:min(100%,520px);margin:auto;display:grid;gap:16px}
+.hero-logo{width:clamp(65px,15vh,125px);height:clamp(65px,15vh,125px);object-fit:contain;margin:auto}
+.center{text-align:center}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.level{text-align:left;display:grid;gap:3px;padding:10px}
+.level small{font-weight:450}
+.level[aria-pressed=true]{box-shadow:inset 0 0 0 2px #171717;background:#fef9ea}
+#game{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+body.playing{overflow:hidden}
+body.playing #app{height:100vh;height:100dvh;min-height:0}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stats{display:flex;gap:8px;flex-wrap:wrap;font-size:clamp(12px,2.8vw,16px)}
+.stat{background:white;border:1px solid #171717;border-radius:10px;padding:4px 8px;white-space:nowrap}
+.actions{display:flex;gap:6px}
+.actions button{padding:6px 10px}
+#space{min-width:0;min-height:0;display:grid;place-items:center;position:relative}
+#board{display:grid;gap:var(--gap);width:max-content;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.card{width:var(--cw);height:var(--ch);min-height:0;padding:0;border:0;background:transparent;border-radius:clamp(4px,1vw,12px);perspective:900px;position:relative;display:block;touch-action:manipulation}
+.turn{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 450ms cubic-bezier(.25,.65,.3,1)}
+.card.up .turn{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border:1px solid #171717;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face img{display:block;width:100%;height:100%;object-fit:contain;background:white;pointer-events:none}
+.front{transform:rotateY(180deg)}
+.card.matched{outline:2px solid #171717;outline-offset:1px}
+.card:focus-visible{z-index:2;outline-offset:2px}
+#hint{position:absolute;bottom:0;background:#fef9ea;font-size:12px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(orientation:landscape){
+ #game{grid-template-columns:minmax(120px,24%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .hud,.stats,.actions{flex-direction:column;align-items:stretch;justify-content:center}
+ .hud{display:flex}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .panel{gap:8px;padding:12px}
+ .hero-logo{height:48px;width:48px}
+}
+@media(prefers-reduced-motion:reduce){.turn{transition:none}}
+/* Warm, lightly textured paper and large, readable storybook type. */
+:root{
+  font-family:"Times New Roman",Times,serif;
+  color:#34271e;
+  background-color:#f4e5c6;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.13' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 15% 10%,#fff5db 0%,transparent 55%),
+    radial-gradient(ellipse at 90% 90%,#e7c99b 0%,transparent 55%);
+}
+body{background:transparent}
+#app{padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+button{
+  font-family:inherit;font-size:clamp(18px,2.5vw,23px);font-weight:bold;
+  color:#34271e;background:#fff3d6;border:2px solid #70523b;
+  border-radius:16px;min-height:48px;padding:8px 16px;
+  box-shadow:0 3px 0 #a98961;
+}
+button:active{box-shadow:0 1px 0 #a98961;transform:translateY(1px)}
+button:focus-visible{outline:3px solid #155f67;outline-offset:3px}
+.primary{background:#17676b;color:#fff9e9;border-color:#124f53;box-shadow:0 4px 0 #10474a}
+.panel{
+  background:#fff7e3;border:2px solid #987653;border-radius:26px;
+  box-shadow:0 5px 0 #c1a078,0 12px 30px #71512a24;
+  width:min(100%,550px);gap:clamp(10px,2vh,18px);padding:clamp(16px,4vw,30px);
+}
+.hero-logo{width:clamp(62px,12vh,105px);height:clamp(62px,12vh,105px)}
+h1{font-size:clamp(36px,7vw,58px);color:#683624;line-height:1}
+h2{font-size:clamp(23px,4vw,32px);color:#683624}
+p{font-size:clamp(19px,3vw,24px);line-height:1.2}
+.muted{color:#604632}
+.levels{gap:10px}
+.level{background:#fff0cd;gap:2px;padding:10px 12px}
+.level small{font-size:clamp(16px,2.4vw,20px);font-weight:normal}
+.level[aria-pressed=true]{background:#d8e9d7;box-shadow:inset 0 0 0 2px #17676b,0 3px 0 #17676b;border-color:#17676b}
+.eyebrow{font-size:clamp(17px,2.5vw,21px);font-weight:bold;letter-spacing:.06em;color:#17676b;text-align:center}
+.how{border-top:1px solid #c9ac80;padding-top:10px;text-align:center;color:#604632}
+.sound-option{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  min-height:44px;font-size:20px;font-weight:bold;color:#604632;cursor:pointer;
+}
+.sound-option input{width:24px;height:24px;accent-color:#17676b;cursor:pointer}
+.intro,.chooser{display:grid;gap:clamp(10px,2vh,18px)}
+.intro{text-align:center}
+#game{gap:12px}
+.hud{
+  background:#fff5db;border:2px solid #987653;border-radius:20px;
+  padding:8px 12px;box-shadow:0 3px 0 #c1a078;
+}
+.brand{font-size:clamp(23px,4vw,34px);color:#683624;gap:8px}
+.brand img{width:clamp(40px,6vw,58px);height:clamp(40px,6vw,58px)}
+.stats{font-size:clamp(17px,2.8vw,23px);gap:6px}
+.stat{background:#f3e4bd;border:1px solid #b69a6f;border-radius:12px;padding:4px 8px;font-weight:bold}
+.actions{gap:8px}
+.actions button{padding:6px 10px}
+#newGame{background:#17676b;color:#fff9e9;border-color:#124f53;box-shadow:0 3px 0 #10474a}
+.card.matched{outline:3px solid #17676b;outline-offset:1px}
+.card,.card:active{box-shadow:none;transform:none}
+.face{border:1px solid #70523b}
+#hint{background:#fff5db;color:#604632;font-size:16px;border-radius:8px}
+#celebrate{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+.spark{
+  position:absolute;left:var(--x);top:var(--y);width:10px;height:15px;
+  background:var(--color);border-radius:3px;
+  animation:scatter 650ms ease-out forwards;
+}
+.cheer{
+  position:absolute;left:50%;top:25%;transform:translateX(-50%);
+  font-size:clamp(24px,5vw,38px);font-weight:bold;color:#17676b;
+  background:#fff5db;border:2px solid #17676b;border-radius:18px;padding:4px 16px;
+  animation:cheer 650ms ease-out forwards;
+}
+@keyframes scatter{
+  0%{transform:translate(0,0) rotate(0);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}
+}
+@keyframes cheer{
+  0%{opacity:0;transform:translateX(-50%) scale(.85)}
+  20%,65%{opacity:1;transform:translateX(-50%) scale(1)}
+  100%{opacity:0;transform:translateX(-50%) scale(1)}
+}
+@media(orientation:landscape){
+  .hud{padding:8px;gap:8px;align-items:stretch}
+  .brand{font-size:clamp(19px,2.6vw,30px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #start{width:min(900px,100%);grid-template-columns:1fr 1.15fr;align-items:center;gap:18px}
+  .intro,.chooser{gap:8px}
+  .panel{gap:6px;padding:10px 16px}
+  .hero-logo{height:40px;width:40px}
+  .panel h1{font-size:32px}
+  .panel h2{font-size:22px}
+  .panel .how{font-size:18px;padding-top:4px}
+  .level{padding:5px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #celebrate{display:none}
+  button:active{transform:none}
+}
+/* During play, give almost all the screen to the cards. */
+body.playing #app{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#game{gap:6px}
+.hud{
+  padding:3px 6px;border:1px solid #b69a6f;border-radius:14px;
+  background:#fff5db;box-shadow:none;justify-content:flex-end;
+  width:max-content;justify-self:end;
+}
+.hud button{min-height:44px;font-size:20px;padding:5px 14px}
+.card.matched{outline:3px solid #e2a92c;box-shadow:0 0 9px #e9b63c}
+.center-tile{
+  width:var(--cw);height:var(--ch);display:grid;place-items:center;
+  border:2px solid #b58a45;border-radius:clamp(4px,1vw,12px);
+  background:#f6dfaa;overflow:hidden;user-select:none;
+}
+.center-tile img{width:75%;height:75%;object-fit:contain}
+.card.matched .front::after{
+  content:"";position:absolute;inset:-35% -65%;pointer-events:none;
+  background:linear-gradient(110deg,transparent 36%,#ffe39755 43%,#fff8d8ee 49%,#f9c34288 55%,transparent 64%);
+  transform:translateX(-75%);
+  animation:gold-shine 850ms 200ms ease-out both;
+}
+@keyframes gold-shine{
+  from{transform:translateX(-75%);opacity:0}
+  15%{opacity:1}
+  to{transform:translateX(75%);opacity:0}
+}
+@media(orientation:landscape){
+  #game{grid-template-columns:auto minmax(0,1fr)}
+  .hud{align-self:start;align-items:center;padding:4px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .level small{font-size:15px}
+}
+@media(orientation:portrait) and (max-height:700px){
+  #start{padding:12px;gap:8px}
+  .intro,.chooser{gap:6px}
+  #start .hero-logo{width:48px;height:48px}
+  #start h1{font-size:32px}
+  #start .how{display:none}
+  #start .level{padding:6px 10px}
+  #start .sound-option{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .card.matched .front::after{animation:none;display:none}
+  .card.matched{box-shadow:0 0 0 2px #f5d46e}
+}
+</style>
+</head>
+<body>
+<main id="app">
+<section id="start" class="panel">
+<div class="intro">
+<img class="hero-logo" src="../1x/logo.png" alt="Lok Katha">
+<p class="eyebrow">Lok Katha</p>
+<h1 class="center">Memory Cards</h1>
+<p class="center muted">Find the matching pictures of Nepal.</p>
+<p class="how">Flip two cards. Find the same picture!</p>
+</div>
+<div class="chooser">
+<h2 class="center">Choose a level</h2>
+<div id="levels" class="levels"></div>
+<label class="sound-option"><input id="soundOn" type="checkbox" checked> Sound effects</label>
+<p id="load" role="status">Loading pictures…</p>
+<button id="startBtn" class="primary" disabled>Start game</button>
+<a href="../index.html" class="primary" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:16px;text-decoration:none;font-size:20px;font-weight:bold">Home</a>
+</div>
+</section>
+<section id="game" hidden>
+<header class="hud">
+<button id="newGame">New game</button>
+</header>
+<div id="space"><div id="board" aria-label="Memory cards"></div><p id="hint" hidden>Rotate your device or choose a smaller level.</p></div>
+</section>
+<section id="win" class="panel" hidden>
+<img class="hero-logo" src="../1x/logo.png" alt="Lok Katha">
+<h1 class="center">All matched!</h1>
+<p class="center muted">Wonderful matching!</p>
+<button id="finish" class="primary">New game</button>
+</section>
+<div id="announce" class="sr" aria-live="polite"></div>
+<div id="celebrate" aria-hidden="true"></div>
+</main>
+<script>
+'use strict';
+// The pure game helpers also run in Node for automated shuffle tests.
+const GameCore = (() => {
+  function randomBelow(n) {
+    const limit = Math.floor(4294967296 / n) * n;
+    const buf = new Uint32Array(1);
+    do { globalThis.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % n;
+  }
+  function shuffle(items) {
+    const a = items.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = randomBelow(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function deal(faces, pairs) {
+    const chosen = shuffle(faces);
+    const cards = [];
+    for (let i = 0; i < pairs; i++) {
+      const face = chosen[i % chosen.length];
+      cards.push(face, face);
+    }
+    return shuffle(cards);
+  }
+  return {randomBelow, shuffle, deal};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = GameCore;
+if (typeof document !== 'undefined') (() => {
+  const faces = ['DAL BHAT.jpg','Daura Suruwal.jpg','Gunyo Cholo.jpg','GURUNG GIRL.jpg','GURUNNG BOY.jpg','Janaki Mandir.jpg','Krishna Mandir.jpg','NEWARI BOY.jpg','NEWARI GIRL.jpg','Nyatapola Temple.jpg','PASUPATI NATH.jpg','SEL ROTI.jpg','SHERPA BOY.jpg','SHERPA GIRL.jpg','Swayambhunath Stupa.jpg','YAMARI.jpg'];
+  const path = name => '../1x/' + encodeURIComponent(name);
+  const levels = [
+    {cols:3,rows:3,pairs:4,name:'Starter'},
+    {cols:3,rows:4,pairs:6,name:'Beginner'},
+    {cols:4,rows:4,pairs:8,name:'Gentle'},
+    {cols:4,rows:5,pairs:10,name:'Easy'},
+    {cols:5,rows:6,pairs:15,name:'Tricky'},
+    {cols:6,rows:6,pairs:18,name:'Challenge'}
+  ];
+  const $ = id => document.getElementById(id);
+  // Quiet, short notes made locally. Audio starts only after a user gesture.
+  let audio=null;
+  function prepareSound(){
+    if(!$('soundOn').checked)return;
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;
+      if(!Audio)return;
+      if(!audio)audio=new Audio();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+    }catch(_){ /* The game works without audio support. */ }
+  }
+  function note(frequency,delay,duration,volume){
+    if(!$('soundOn').checked||!audio||audio.state!=='running')return;
+    try{
+      const tone=audio.createOscillator(), gain=audio.createGain();
+      const t=audio.currentTime+delay;
+      tone.type='sine';tone.frequency.value=frequency;
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(volume,t+0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+      tone.connect(gain);gain.connect(audio.destination);
+      tone.onended=()=>{tone.disconnect();gain.disconnect();};
+      tone.start(t);tone.stop(t+duration+0.01);
+    }catch(_){ /* Sound is optional. */ }
+  }
+  function playFlip(){prepareSound();note(440,0,0.09,0.035);}
+  function playMatch(){
+    note(523.25,0,0.16,0.045);
+    note(659.25,0.08,0.17,0.04);
+    note(783.99,0.16,0.22,0.035);
+  }
+  let selected=0, state='idle', cards=[], open=[], found=0;
+  let pending=0, columns=4;
+  function screen(id) {
+    for (const s of ['start','game','win']) $(s).hidden=s!==id;
+    document.body.classList.toggle('playing',id==='game');
+  }
+  function levelButtons() {
+    $('levels').replaceChildren();
+    levels.forEach((l,i) => {
+      const b=document.createElement('button');
+      b.className='level'; b.setAttribute('aria-pressed',String(i===selected));
+      const title=document.createElement('span'); title.textContent=l.name;
+      const sub=document.createElement('small'); sub.textContent=l.pairs+' pairs · '+l.cols+' × '+l.rows+(i===0?' · logo tile':'');
+      b.append(title,sub);
+      b.onclick=()=>{selected=i;levelButtons();$('levels').children[i].focus();};
+      $('levels').append(b);
+    });
+  }
+  // Fullscreen requires a user gesture. The viewport layout remains usable
+  // when a browser does not support it or declines the request.
+  function enterFullscreen(){
+    if(!document.fullscreenElement && document.documentElement.requestFullscreen){
+      document.documentElement.requestFullscreen().catch(()=>{});
+    }
+  }
+  function leaveGame(){
+    cancel();screen('start');levelButtons();$('startBtn').focus();
+    if(document.fullscreenElement && document.exitFullscreen){
+      document.exitFullscreen().catch(()=>{});
+    }
+  }
+  function cancel(){clearTimeout(pending);pending=0;$('celebrate').replaceChildren();}
+  // A short burst rewards each match without blocking the next tap.
+  function celebrate(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const layer=$('celebrate');
+    layer.replaceChildren();
+    const colors=['#d65a3c','#e8a928','#17676b','#ad4d78','#67a458'];
+    for(let i=0;i<22;i++){
+      const piece=document.createElement('i');piece.className='spark';
+      piece.style.setProperty('--x',Math.random()*90+5+'%');
+      piece.style.setProperty('--y',Math.random()*35+15+'%');
+      piece.style.setProperty('--dx',(Math.random()-.5)*100+'px');
+      piece.style.setProperty('--dy',70+Math.random()*100+'px');
+      piece.style.setProperty('--rot',(Math.random()-.5)*540+'deg');
+      piece.style.setProperty('--color',colors[i%colors.length]);
+      layer.append(piece);
+    }
+    const last=layer.lastElementChild;
+    last.addEventListener('animationend',()=>{if(last.parentNode===layer)layer.replaceChildren();},{once:true});
+  }
+  function layout(){
+    if($('game').hidden)return;
+    const l=levels[selected], box=$('space').getBoundingClientRect();
+    const gap= Math.max(4,Math.min(12,box.width/65));
+    const fit=(c,r)=>Math.min((box.width-gap*(c-1))/c,(box.height-gap*(r-1))/r*2/3);
+    columns=l.cols; let width=fit(l.cols,l.rows);
+    if(matchMedia('(orientation: landscape)').matches && fit(l.rows,l.cols)>width){columns=l.rows;width=fit(l.rows,l.cols);}
+    width=Math.max(1,Math.floor(width*2)/2);
+    $('board').style.setProperty('--cw',width+'px');
+    $('board').style.setProperty('--ch',width*1.5+'px');
+    $('board').style.setProperty('--gap',gap+'px');
+    $('board').style.gridTemplateColumns='repeat('+columns+', var(--cw))';
+    $('hint').hidden=!(selected===5 && width<32);
+  }
+  function paint(i){
+    const c=cards[i], b=$('board').querySelectorAll('.card')[i];
+    b.classList.toggle('up',c.up);b.classList.toggle('matched',c.matched);
+    b.setAttribute('aria-label',c.matched?'Matched '+c.face.slice(0,-4):c.up?c.face.slice(0,-4):'Hidden card '+(i+1));
+    b.setAttribute('aria-pressed',String(c.up));
+  }
+  function flip(i){
+    const c=cards[i];
+    if(state==='comparing'||state==='won'||c.up||c.matched)return;
+    playFlip();
+    c.up=true;open.push(i);paint(i);
+    if(open.length===1){state='one card open';return;}
+    state='comparing';
+    const [a,b]=open;
+    if(cards[a].face===cards[b].face){
+      cards[a].matched=cards[b].matched=true;found++;open=[];paint(a);paint(b);
+      playMatch();
+      celebrate();
+      $('announce').textContent='Match found. '+found+' pairs.';
+      if(found===levels[selected].pairs){
+        state='won';
+        pending=setTimeout(()=>{
+          $('finish').textContent=selected<levels.length-1?'Next level':'New game';
+          screen('win');$('finish').focus();
+        },matchMedia('(prefers-reduced-motion: reduce)').matches?0:500);
+      }else state='idle';
+    }else{
+      pending=setTimeout(()=>{
+        cards[a].up=cards[b].up=false;paint(a);paint(b);open=[];state='idle';
+        $('announce').textContent='Try another pair.';
+      },1000);
+    }
+  }
+  function start(){
+    prepareSound();
+    enterFullscreen();
+    cancel();state='idle';open=[];found=0;
+    cards=GameCore.deal(faces,levels[selected].pairs).map(face=>({face,up:false,matched:false}));
+    $('board').replaceChildren();
+    cards.forEach((c,i)=>{
+      // The center of the nine-space board is a decorative logo tile.
+      if(selected===0 && i===4){
+        const tile=document.createElement('div');tile.className='center-tile';
+        tile.setAttribute('aria-hidden','true');
+        const logo=document.createElement('img');logo.src='../1x/logo.png';logo.alt='';logo.draggable=false;
+        tile.append(logo);$('board').append(tile);
+      }
+      const b=document.createElement('button');b.className='card';
+      const turn=document.createElement('span');turn.className='turn';turn.setAttribute('aria-hidden','true');
+      for(const [cls,src] of [['back','CARD BACK.jpg'],['front',c.face]]){
+        const face=document.createElement('span');face.className='face '+cls;
+        const img=document.createElement('img');img.src=path(src);img.alt='';img.draggable=false;
+        face.append(img);turn.append(face);
+      }
+      b.append(turn);b.onclick=()=>flip(i);
+      b.onkeydown=e=>{
+        const delta={ArrowRight:1,ArrowLeft:-1,ArrowDown:columns,ArrowUp:-columns}[e.key];
+        if(delta!==undefined){
+          e.preventDefault();
+          const cells=[...$('board').children], here=cells.indexOf(b);
+          let target=here+delta;
+          if(cells[target]?.classList.contains('center-tile'))target+=delta;
+          if(cells[target]?.classList.contains('card'))cells[target].focus();
+        }
+      };
+      $('board').append(b);paint(i);
+    });
+    screen('game');layout();$('board').children[0].focus({preventScroll:true});
+  }
+  $('startBtn').onclick=start;
+  $('newGame').onclick=leaveGame;
+  $('finish').onclick=()=>{
+    if(selected<levels.length-1){selected++;start();}
+    else{selected=0;leaveGame();}
+  };
+  new ResizeObserver(layout).observe($('space'));
+  levelButtons();
+  function preload(src){
+    const img=new Image();img.src=src;
+    return img.decode();
+  }
+  Promise.all([...faces,'CARD BACK.jpg'].map(f=>preload(path(f))).concat(preload('../1x/logo.png')))
+    .then(()=>{$('load').hidden=true;$('startBtn').disabled=false;})
+    .catch(()=>{$('load').textContent='A picture could not load. Please refresh the page.';});
+})();
+</script>
+</body>
+</html>
+
